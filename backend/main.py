@@ -7,12 +7,12 @@ from config import settings
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    # Startup: connect to MongoDB
+
     client = AsyncMongoClient(settings.MONGODB_URI)
     app.state.db = client["researchmind"]
     print("Connected to MongoDB")
     yield
-    # Shutdown: close MongoDB connection
+
     client.close()
     print("MongoDB connection closed")
 
@@ -24,16 +24,20 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
-# CORS
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
+    allow_origins=[
+    "http://localhost:5173",
+    "http://127.0.0.1:5173",
+    "https://researchmind-ai-one.vercel.app",
+],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
 
-# Include routers
+
 from routers import auth, documents, query, chats
 
 app.include_router(auth.router)

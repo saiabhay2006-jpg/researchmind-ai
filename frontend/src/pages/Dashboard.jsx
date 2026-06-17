@@ -72,7 +72,6 @@ const formatShortDate = (dateStr) => {
   }
 };
 
-
 const generateUUID = () => {
   if (typeof crypto !== 'undefined' && crypto.randomUUID) {
     return crypto.randomUUID();
@@ -83,7 +82,6 @@ const generateUUID = () => {
   });
 };
 
-
 export default function Dashboard() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
@@ -93,7 +91,7 @@ export default function Dashboard() {
   const [docsLoading, setDocsLoading] = useState(true);
   const [isQuerying, setIsQuerying] = useState(false);
   const [sessionId, setSessionId] = useState(() => generateUUID());
-  const [activeTab, setActiveTab] = useState('chats'); // chats, documents, history, settings, help, feedback, profile
+  const [activeTab, setActiveTab] = useState('chats');
   const [searchQuery, setSearchQuery] = useState('');
   const [inputValue, setInputValue] = useState('');
   const [uploading, setUploading] = useState(false);
@@ -113,9 +111,7 @@ export default function Dashboard() {
       return;
     }
     try {
-      // Assuming authAPI has submitFeedback method
-      // if authAPI is not imported, we can use the main api instance if needed
-      // Actually we added it to authAPI in client.js
+
       const { authAPI } = await import('../api/client');
       await authAPI.submitFeedback(rating, category, feedbackText);
       alert("Feedback submitted successfully!");
@@ -139,7 +135,7 @@ export default function Dashboard() {
       const response = await axios.get(`${API_URL}/chats/${chatId}/messages`, {
         headers: { Authorization: `Bearer ${token}` }
       });
-      setMessages(response.data.messages); // load into chat window
+      setMessages(response.data.messages);
     } catch (error) {
       console.error('Failed to load chat:', error);
     } finally {
@@ -147,7 +143,6 @@ export default function Dashboard() {
     }
   };
 
-  // Load user sessions
   const loadSessions = useCallback(async () => {
     try {
       const response = await queryAPI.getSessions();
@@ -157,7 +152,6 @@ export default function Dashboard() {
     }
   }, []);
 
-  // Load documents
   const loadDocuments = useCallback(async () => {
     setDocsLoading(true);
     try {
@@ -170,7 +164,6 @@ export default function Dashboard() {
     }
   }, []);
 
-  // Load search usage
   const loadSearchUsage = useCallback(async () => {
     try {
       const response = await queryAPI.getSearchUsage();
@@ -336,7 +329,6 @@ export default function Dashboard() {
     }
   };
 
-  // --- Profile / Password modals ---
   const [showEditProfile, setShowEditProfile] = useState(false);
   const [showChangePassword, setShowChangePassword] = useState(false);
   const [editUsername, setEditUsername] = useState('');
