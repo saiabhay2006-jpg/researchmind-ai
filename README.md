@@ -1,116 +1,202 @@
 # 🧠 ResearchMind AI
 
-An agentic research assistant with JWT authentication, voice input, and confidence-scored answers, powered by a multi-tool LangChain agent and Gemini API.
+> An agentic research assistant that lets you query documents and the web through a multi-tool LangChain agent powered by Gemini API.
+
+![ResearchMind AI](https://img.shields.io/badge/ResearchMind-AI-blue?style=for-the-badge&logo=brain)
+![FastAPI](https://img.shields.io/badge/FastAPI-005571?style=for-the-badge&logo=fastapi)
+![React](https://img.shields.io/badge/React-20232A?style=for-the-badge&logo=react&logoColor=61DAFB)
+![MongoDB](https://img.shields.io/badge/MongoDB-4EA94B?style=for-the-badge&logo=mongodb&logoColor=white)
 
 ---
 
-## 📌 Architecture Diagram
+## 🚀 What is ResearchMind AI?
 
-```mermaid
-graph TD
-    subgraph Frontend [React (Vite) + TailwindCSS v4]
-        UI[User Interface]
-        Speech[Web Speech API Hook]
-        Dropzone[Dropzone File Upload]
-        AuthC[Auth Context / Axios client]
-    end
+ResearchMind AI is a full-stack agentic AI application that lets users upload PDF documents and ask questions in plain English.
 
-    subgraph Backend [FastAPI]
-        API[FastAPI Endpoints]
-        RouterAuth[Auth Router]
-        RouterDocs[Documents Router]
-        RouterQuery[Query Router]
-        
-        Agent[LangChain Agent Engine]
-        Memory[MongoDB Message History]
-        Ingest[PDF Ingestion Pipeline]
-        FAISS[FAISS Vector Store]
-    end
+Unlike basic chatbots, it uses a **multi-tool LangChain agent** that autonomously decides whether to:
+- 📄 Search your uploaded documents using semantic vector search
+- 🌐 Fall back to live web search via Tavily API if the document doesn't have the answer
+- 🧠 Answer general knowledge and coding questions directly
 
-    subgraph External
-        Atlas[(MongoDB Atlas)]
-        Gemini[Gemini 1.5 Flash]
-        GeminiEmbed[Gemini Embedding 2]
-        Tavily[Tavily Search API]
-    end
+Every response includes a **confidence score**, **source citations**, and an **agent thinking trace**.
 
-    UI --> AuthC
-    UI --> Speech
-    UI --> Dropzone
-    Dropzone --> RouterDocs
-    AuthC --> API
-    
-    RouterAuth --> RouterAuth
-    RouterDocs --> Ingest
-    RouterQuery --> Agent
-    
-    Ingest --> GeminiEmbed
-    Ingest --> FAISS
-    
-    Agent --> FAISS
-    Agent --> Tavily
-    Agent --> Gemini
-    Agent --> Memory
-    
-    Memory --> Atlas
+---
+
+## ✨ Key Features
+
+- 🔐 **JWT Authentication** — Secure login/signup with bcrypt password hashing
+- 📄 **PDF Ingestion Pipeline** — Upload PDFs → extract → chunk → embed → store in FAISS
+- 🤖 **Multi-Tool LangChain Agent** — Autonomously routes between DocumentSearch, WebSearch, and DirectAnswer tools
+- 📊 **Confidence Scoring** — FAISS cosine similarity score shown per answer
+- 🔎 **Agent Thinking Trace** — Shows exactly which tool the agent used and why
+- 📌 **Source Citations** — Shows which page/chunk the answer came from
+- 🎤 **Voice Input** — Speak questions via Web Speech API
+- 💬 **Chat History** — Full conversation history saved per user
+- 📁 **Multi-PDF Support** — Upload and query across multiple documents
+
+---
+
+## 🛠️ Tech Stack
+
+### Frontend
+| Technology | Purpose |
+|---|---|
+| React 18 + Vite | UI framework and build tool |
+| TailwindCSS | Styling |
+| React Router v6 | Client-side routing |
+| Axios | HTTP client with JWT interceptors |
+| React Markdown | Render AI responses with syntax highlighting |
+| React Syntax Highlighter | Code block rendering |
+
+### Backend
+| Technology | Purpose |
+|---|---|
+| FastAPI | High-performance Python web framework |
+| Uvicorn | Async ASGI server |
+| PyJWT + passlib | JWT auth and bcrypt password hashing |
+| Motor | Async MongoDB driver |
+| Pydantic | Request/response validation |
+
+### AI & Machine Learning
+| Technology | Purpose |
+|---|---|
+| LangChain | Agent orchestration framework |
+| Gemini 2.0 Flash | Core LLM for reasoning and answers |
+| HuggingFace all-MiniLM-L6-v2 | Local embeddings (384 dimensions) |
+| FAISS | Local vector store for semantic search |
+| Tavily API | Web search tool for the agent |
+| PyPDF | PDF text extraction |
+
+### Database & Storage
+| Technology | Purpose |
+|---|---|
+| MongoDB Atlas | Users, chat history, sessions |
+| FAISS (local) | Vector indexes per user |
+
+---
+
+## 🏗️ Architecture
+
+```
+User
+ │
+ ▼
+React Frontend (Vite + TailwindCSS)
+ │  JWT Auth │ PDF Upload │ Chat UI │ Voice Input
+ │
+ ▼
+FastAPI Backend
+ │  Auth Router │ Documents Router │ Query Router
+ │
+ ▼
+LangChain Agent
+ ├── DocumentSearch ──► FAISS Vector Store
+ │                         │
+ │                    HuggingFace Embeddings
+ │
+ ├── WebSearch ──────► Tavily API
+ │
+ └── DirectAnswer ───► Gemini 2.0 Flash
+                            │
+                       Final Answer
+                            │
+                    Confidence Score +
+                    Source Citations +
+                    Agent Thinking Trace
+                            │
+                       MongoDB Atlas
+                    (Chat History Saved)
 ```
 
 ---
 
-## 🚀 Key Features
+## ⚙️ Setup Instructions
 
-*   **Secure Authentication**: JWT-based user login/registration with secure password hashing (`bcrypt`).
-*   **PDF Processing Pipeline**: Extract text from PDF uploads, split into semantic chunks, embed with `gemini-embedding-2-preview`, and index in a local FAISS database.
-*   **Multi-Tool LangChain Agent**: Uses Gemini 1.5 Flash to automatically switch between querying uploaded documents, searching the web via Tavily, or summarizing long results.
-*   **Confidence Scores**: Computes similarity distance scores from the FAISS database to determine how reliable the retrieved context is for the query.
-*   **Voice Input**: Integrates Web Speech API directly in the browser with waveform indicators and auto-filling chat messages.
-*   **Premium Aesthetics**: Modern glassmorphic dark mode styling using TailwindCSS v4.
+### Prerequisites
+- Python 3.12+
+- Node.js 20+
+- MongoDB Atlas account
+- Gemini API key (Google AI Studio)
+- Tavily API key
+
+### Backend Setup
+
+```bash
+cd backend
+python -m venv venv
+venv\Scripts\activate  # Windows
+pip install -r requirements.txt
+```
+
+Create `backend/.env`:
+```
+GEMINI_API_KEY=your_gemini_api_key
+TAVILY_API_KEY=your_tavily_api_key
+MONGODB_URI=your_mongodb_connection_string
+JWT_SECRET=your_random_secret_key
+```
+
+Run backend:
+```bash
+uvicorn main:app --reload
+```
+
+### Frontend Setup
+
+```bash
+cd frontend
+npm install
+```
+
+Create `frontend/.env`:
+```
+VITE_API_URL=http://localhost:8000
+```
+
+Run frontend:
+```bash
+npm run dev
+```
 
 ---
 
-## 🛠️ Setup Instructions
+## 🌐 Deployment
 
-### Prerequisites
-*   Python 3.10+
-*   Node.js 20.19+
+| Service | Platform |
+|---|---|
+| Backend | Render (free tier) |
+| Frontend | Vercel (free tier) |
+| Database | MongoDB Atlas (free tier) |
 
-### 1. Backend Setup
+---
 
-1.  Navigate to the backend folder:
-    ```bash
-    cd backend
-    ```
-2.  Create your environment file:
-    ```bash
-    copy .env.example .env
-    ```
-3.  Fill in the keys inside `.env`:
-    *   `GEMINI_API_KEY`: Grab from [Google AI Studio](https://aistudio.google.com).
-    *   `TAVILY_API_KEY`: Grab from [Tavily](https://tavily.com).
-    *   `MONGODB_URI`: Your MongoDB Atlas connection string.
-    *   `JWT_SECRET`: A long random secret key.
-4.  Run the FastAPI backend server:
-    ```bash
-    # Activation on Windows:
-    .\venv\Scripts\activate
-    # Run the server:
-    uvicorn main:app --reload
-    ```
-    The server will start on `http://localhost:8000`.
+## 📁 Project Structure
 
-### 2. Frontend Setup
+```
+researchmind-ai/
+├── backend/
+│   ├── models/          # MongoDB schemas
+│   ├── routers/         # API endpoints (auth, documents, query)
+│   ├── services/        # Agent, embeddings, ingestion, memory
+│   ├── utils/           # JWT helpers, confidence scoring
+│   ├── config.py        # App configuration
+│   ├── main.py          # FastAPI entry point
+│   └── requirements.txt
+│
+├── frontend/
+│   └── src/
+│       ├── components/  # Sidebar, ChatWindow, etc.
+│       ├── context/     # AuthContext
+│       ├── hooks/       # useSpeechRecognition
+│       └── pages/       # Login, Register, Dashboard
+│
+└── README.md
+```
 
-1.  Navigate to the frontend folder:
-    ```bash
-    cd ../frontend
-    ```
-2.  Create your environment file:
-    ```bash
-    copy .env.example .env
-    ```
-3.  Install dependencies & run the development server:
-    ```bash
-    npm install
-    npm run dev
-    ```
-    The React application will launch on `http://localhost:5173`.
+---
+
+## 👨‍💻 Built By
+
+**Abhay** — VIT AP University, CSE Batch 2027
+
+[![GitHub](https://img.shields.io/badge/GitHub-100000?style=for-the-badge&logo=github&logoColor=white)](https://github.com/saiabhay2006-jpg)
