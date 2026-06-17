@@ -36,6 +36,30 @@ Every response includes a **confidence score**, **source citations**, and an **a
 
 ---
 
+## 🚀 Live Demo
+
+- 🌐 Frontend: https://researchmind-ai-one.vercel.app
+
+---
+
+## 📸 Screenshots
+
+### 🔐 Login Page
+
+![Login Page](screenshots/login.png)
+
+---
+
+### 💬 Dashboard & Chat Interface
+
+![Dashboard](screenshots/dashboard.png)
+
+---
+
+### 🧠 AI Response with Citations
+
+![AI Response](screenshots/response.png)
+
 ## 🛠️ Tech Stack
 
 ### Frontend
